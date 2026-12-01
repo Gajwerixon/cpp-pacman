@@ -49,7 +49,10 @@ void GhostManager::update(float deltaTime) {
     }
 
     case GhostStatus::InHouse: {
-      // InHouse logic
+      sf::Vector2i targetTile = currentMode == GhostMode::Chase
+                                    ? getChaseTarget(ghost)
+                                    : sf::Vector2i(0, 0);
+      ghost.update(deltaTime, maze, currentMode, targetTile, reverseGhost);
       break;
     }
 
