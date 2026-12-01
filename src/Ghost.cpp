@@ -1,4 +1,5 @@
 #include "pacman/Ghost.hpp"
+#include "pacman/GhostStatus.hpp"
 
 #include <cmath>
 
@@ -46,6 +47,9 @@ void Ghost::update(float deltaTime, const Maze &maze, GhostMode mode,
     break;
   case GhostStatus::Eaten:
     updateEaten(deltaTime, maze, targetTile);
+    break;
+  case GhostStatus::LeavingHouse:
+    // logic
     break;
   }
 }

@@ -60,6 +60,10 @@ void GhostManager::update(float deltaTime) {
       // Eaten logic
       break;
     }
+    case GhostStatus::LeavingHouse: {
+      // logic
+      break;
+    }
     }
   }
 }
