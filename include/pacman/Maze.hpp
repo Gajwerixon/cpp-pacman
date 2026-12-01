@@ -64,7 +64,7 @@ private:
   std::vector<sf::Vector2i> specialZoneTiles;
   void initializeSpecialZones();
 
-  int houseTop = 12;
-  int houseBottom = 16;
+  int houseTop = 13;
+  int houseBottom = 15;
   int houseCenter = 13;
 };
