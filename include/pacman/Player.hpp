@@ -4,49 +4,48 @@
 
 #include <SFML/Graphics/CircleShape.hpp>
 #include <SFML/Graphics/RenderWindow.hpp>
-#include <SFML/Window/Event.hpp>
 #include <SFML/System/Vector2.hpp>
+#include <SFML/Window/Event.hpp>
 
-class Player
-{
+class Player {
 public:
-    Player(const Maze &maze);
+  Player(const Maze &maze);
 
-    // Input and update
-    void handleEvents(const sf::Event &event);
-    void updateMovementDirection(const std::vector<sf::Vector2i> &avalibleDirections);
-    void update(float deltaTime);
+  // Input and update
+  void handleEvents(const sf::Event &event);
+  void
+  updateMovementDirection(const std::vector<sf::Vector2i> &avalibleDirections);
+  void update(float deltaTime);
 
-    // Rendering
-    void render(sf::RenderWindow &window);
+  // Rendering
+  void render(sf::RenderWindow &window);
 
-    // Movement and alignment
-    bool isAtTileCenter(sf::Vector2f tileCenter) const;
-    bool changesMovementAxis() const;
-    bool stopped() const;
+  // Movement and alignment
+  bool isAtTileCenter(sf::Vector2f tileCenter) const;
+  bool changesMovementAxis() const;
+  bool stopped() const;
 
-    void alignToTileCenter(sf::Vector2f tileCenter);
-    void alignToLastDirection(sf::Vector2f tileCenter);
+  void alignToTileCenter(sf::Vector2f tileCenter);
+  void alignToLastDirection(sf::Vector2f tileCenter);
 
-    sf::Vector2i getTilePosition() const;
-    sf::Vector2i getCurrentDirection() const;
-    sf::Vector2i getLastDirection() const;
+  sf::Vector2i getTilePosition() const;
+  sf::Vector2i getCurrentDirection() const;
+  sf::Vector2i getLastDirection() const;
 
 private:
-    sf::CircleShape shape;
+  sf::CircleShape shape;
 
-    sf::Vector2i currentDirection;
-    sf::Vector2i requestedDirection;
-    sf::Vector2i lastDirection;
+  sf::Vector2i currentDirection;
+  sf::Vector2i requestedDirection;
+  sf::Vector2i lastDirection;
 
-    sf::Vector2i tilePosition;
-    sf::Vector2f screenPosition;
+  sf::Vector2i tilePosition;
+  sf::Vector2f screenPosition;
 
-    float speed;
+  float speed;
 
-    bool canMoveInDirection(
-        sf::Vector2i direction,
-        const std::vector<sf::Vector2i> &availableDirections);
+  bool canMoveInDirection(sf::Vector2i direction,
+                          const std::vector<sf::Vector2i> &availableDirections);
 
-    const Maze &maze;
+  const Maze &maze;
 };

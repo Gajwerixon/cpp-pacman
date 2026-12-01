@@ -1,228 +1,185 @@
 #include "pacman/Player.hpp"
 
-#include <cmath>
 #include <algorithm>
-#include <iostream>
+#include <cmath>
+
 
 Player::Player(const Maze &maze)
-    : shape(12.f),
-      currentDirection(1, 0),
-      requestedDirection(1, 0),
-      lastDirection(0, 0),
-      tilePosition(0, 0),
-      screenPosition(0.f, 0.f),
-      speed(80.f),
-      maze(maze)
-{
-    tilePosition = maze.getPacmanStart();
-    screenPosition = maze.getScreenPosition(tilePosition);
+    : shape(12.f), currentDirection(1, 0), requestedDirection(1, 0),
+      lastDirection(0, 0), tilePosition(0, 0), screenPosition(0.f, 0.f),
+      speed(80.f), maze(maze) {
+  tilePosition = maze.getPacmanStart();
+  screenPosition = maze.getScreenPosition(tilePosition);
 
-    shape.setFillColor(sf::Color::Yellow);
-    shape.setOrigin(12.f, 12.f);
+  shape.setFillColor(sf::Color::Yellow);
+  shape.setOrigin(12.f, 12.f);
 
-    shape.setPosition(screenPosition);
+  shape.setPosition(screenPosition);
 }
 
-void Player::handleEvents(const sf::Event &event)
-{
+void Player::handleEvents(const sf::Event &event) {
 
-    if (event.type == sf::Event::KeyPressed)
-    {
+  if (event.type == sf::Event::KeyPressed) {
 
-        if (event.key.code == sf::Keyboard::Up)
-        {
-            requestedDirection = sf::Vector2i(0, -1);
-        }
-
-        else if (event.key.code == sf::Keyboard::Right)
-        {
-            requestedDirection = sf::Vector2i(1, 0);
-        }
-
-        else if (event.key.code == sf::Keyboard::Down)
-        {
-            requestedDirection = sf::Vector2i(0, 1);
-        }
-
-        else if (event.key.code == sf::Keyboard::Left)
-        {
-            requestedDirection = sf::Vector2i(-1, 0);
-        }
+    if (event.key.code == sf::Keyboard::Up) {
+      requestedDirection = sf::Vector2i(0, -1);
     }
+
+    else if (event.key.code == sf::Keyboard::Right) {
+      requestedDirection = sf::Vector2i(1, 0);
+    }
+
+    else if (event.key.code == sf::Keyboard::Down) {
+      requestedDirection = sf::Vector2i(0, 1);
+    }
+
+    else if (event.key.code == sf::Keyboard::Left) {
+      requestedDirection = sf::Vector2i(-1, 0);
+    }
+  }
 }
 
-void Player::render(sf::RenderWindow &window)
-{
-    window.draw(shape);
+void Player::render(sf::RenderWindow &window) { window.draw(shape); }
+
+void Player::update(float deltaTime) {
+
+  screenPosition.x += currentDirection.x * speed * deltaTime;
+  screenPosition.y += currentDirection.y * speed * deltaTime;
+
+  shape.setPosition(screenPosition);
+
+  tilePosition = maze.getTilePosition(screenPosition);
+
+  // Handle tunel
+  if (maze.isTunnel(tilePosition)) {
+
+    if (tilePosition.x == 0 && currentDirection != sf::Vector2i(1, 0)) {
+
+      sf::Vector2i targetTile(maze.getWidth() - 1, tilePosition.y);
+
+      tilePosition = targetTile;
+      screenPosition = maze.getTileCenter(targetTile);
+
+      return;
+    }
+
+    if (tilePosition.x == maze.getWidth() - 1 &&
+        currentDirection != sf::Vector2i(-1, 0)) {
+
+      sf::Vector2i targetTile(1, tilePosition.y);
+
+      tilePosition = targetTile;
+      screenPosition = maze.getTileCenter(targetTile);
+
+      return;
+    }
+  }
+
+  sf::Vector2f tileCenter = maze.getTileCenter(tilePosition);
+
+  if (!isAtTileCenter(tileCenter)) {
+    return;
+  }
+
+  updateMovementDirection(maze.getAvailableDirections(tilePosition));
+
+  if (changesMovementAxis()) {
+    alignToTileCenter(tileCenter);
+  }
+
+  if (stopped()) {
+    alignToLastDirection(tileCenter);
+  }
 }
 
-void Player::update(float deltaTime)
-{
+bool Player::isAtTileCenter(sf::Vector2f tileCenter) const {
 
-    screenPosition.x += currentDirection.x * speed * deltaTime;
-    screenPosition.y += currentDirection.y * speed * deltaTime;
+  float tolerance = 1.f;
 
-    shape.setPosition(screenPosition);
+  float positionX = std::abs(screenPosition.x - tileCenter.x);
+  float positionY = std::abs(screenPosition.y - tileCenter.y);
 
-    tilePosition = maze.getTilePosition(screenPosition);
-
-    // Handle tunel
-    if (maze.isTunnel(tilePosition))
-    {
-
-        if (tilePosition.x == 0 && currentDirection != sf::Vector2i(1, 0))
-        {
-
-            sf::Vector2i targetTile(maze.getWidth() - 1, tilePosition.y);
-
-            tilePosition = targetTile;
-            screenPosition = maze.getTileCenter(targetTile);
-
-            return;
-        }
-
-        if (tilePosition.x == maze.getWidth() - 1 && currentDirection != sf::Vector2i(-1, 0))
-        {
-
-            sf::Vector2i targetTile(1, tilePosition.y);
-
-            tilePosition = targetTile;
-            screenPosition = maze.getTileCenter(targetTile);
-
-            return;
-        }
-    }
-
-    sf::Vector2f tileCenter = maze.getTileCenter(tilePosition);
-
-    if (!isAtTileCenter(tileCenter))
-    {
-        return;
-    }
-
-    updateMovementDirection(maze.getAvailableDirections(tilePosition));
-
-    if (changesMovementAxis())
-    {
-        alignToTileCenter(tileCenter);
-    }
-
-    if (stopped())
-    {
-        alignToLastDirection(tileCenter);
-    }
+  return positionX < tolerance && positionY < tolerance;
 }
 
-bool Player::isAtTileCenter(sf::Vector2f tileCenter) const
-{
+void Player::updateMovementDirection(
+    const std::vector<sf::Vector2i> &avalibleDirections) {
 
-    float tolerance = 1.f;
+  if (currentDirection == requestedDirection) {
 
-    float positionX = std::abs(screenPosition.x - tileCenter.x);
-    float positionY = std::abs(screenPosition.y - tileCenter.y);
+    if (!canMoveInDirection(currentDirection, avalibleDirections)) {
 
-    return positionX < tolerance && positionY < tolerance;
-}
+      lastDirection = (currentDirection != sf::Vector2i(0, 0))
+                          ? currentDirection
+                          : lastDirection;
+      currentDirection = sf::Vector2i(0, 0);
+    }
+  }
 
-void Player::updateMovementDirection(const std::vector<sf::Vector2i> &avalibleDirections)
-{
+  else {
 
-    if (currentDirection == requestedDirection)
-    {
+    if (canMoveInDirection(requestedDirection, avalibleDirections)) {
 
-        if (!canMoveInDirection(currentDirection, avalibleDirections))
-        {
-
-            lastDirection = (currentDirection != sf::Vector2i(0, 0)) ? currentDirection : lastDirection;
-            currentDirection = sf::Vector2i(0, 0);
-        }
+      lastDirection = (currentDirection != sf::Vector2i(0, 0))
+                          ? currentDirection
+                          : lastDirection;
+      currentDirection = requestedDirection;
     }
 
-    else
-    {
+    else if (!canMoveInDirection(currentDirection, avalibleDirections)) {
 
-        if (canMoveInDirection(requestedDirection, avalibleDirections))
-        {
-
-            lastDirection = (currentDirection != sf::Vector2i(0, 0)) ? currentDirection : lastDirection;
-            currentDirection = requestedDirection;
-        }
-
-        else if (!canMoveInDirection(currentDirection, avalibleDirections))
-        {
-
-            lastDirection = (currentDirection != sf::Vector2i(0, 0)) ? currentDirection : lastDirection;
-            currentDirection = sf::Vector2i(0, 0);
-        }
+      lastDirection = (currentDirection != sf::Vector2i(0, 0))
+                          ? currentDirection
+                          : lastDirection;
+      currentDirection = sf::Vector2i(0, 0);
     }
+  }
 }
 
 bool Player::canMoveInDirection(
     sf::Vector2i direction,
-    const std::vector<sf::Vector2i> &avalibleDirections)
-{
+    const std::vector<sf::Vector2i> &avalibleDirections) {
 
-    return std::find(
-               avalibleDirections.begin(),
-               avalibleDirections.end(),
-               direction) != avalibleDirections.end();
+  return std::find(avalibleDirections.begin(), avalibleDirections.end(),
+                   direction) != avalibleDirections.end();
 }
 
-void Player::alignToTileCenter(sf::Vector2f tileCenter)
-{
+void Player::alignToTileCenter(sf::Vector2f tileCenter) {
 
-    if (lastDirection.x != 0)
-    {
-        screenPosition.x = tileCenter.x;
-    }
+  if (lastDirection.x != 0) {
+    screenPosition.x = tileCenter.x;
+  }
 
-    if (lastDirection.y != 0)
-    {
-        screenPosition.y = tileCenter.y;
-    }
+  if (lastDirection.y != 0) {
+    screenPosition.y = tileCenter.y;
+  }
 
-    shape.setPosition(screenPosition);
+  shape.setPosition(screenPosition);
 }
 
-bool Player::changesMovementAxis() const
-{
+bool Player::changesMovementAxis() const {
 
-    return (lastDirection.x != 0 && currentDirection.y != 0) ||
-           (lastDirection.y != 0 && currentDirection.x != 0);
+  return (lastDirection.x != 0 && currentDirection.y != 0) ||
+         (lastDirection.y != 0 && currentDirection.x != 0);
 }
 
-bool Player::stopped() const
-{
-    return currentDirection == sf::Vector2i(0, 0);
+bool Player::stopped() const { return currentDirection == sf::Vector2i(0, 0); }
+
+void Player::alignToLastDirection(sf::Vector2f tileCenter) {
+
+  if (lastDirection.x != 0) {
+    screenPosition.x = tileCenter.x;
+  }
+
+  if (lastDirection.y != 0) {
+    screenPosition.y = tileCenter.y;
+  }
+
+  shape.setPosition(screenPosition);
 }
 
-void Player::alignToLastDirection(sf::Vector2f tileCenter)
-{
+sf::Vector2i Player::getTilePosition() const { return tilePosition; }
 
-    if (lastDirection.x != 0)
-    {
-        screenPosition.x = tileCenter.x;
-    }
+sf::Vector2i Player::getCurrentDirection() const { return currentDirection; }
 
-    if (lastDirection.y != 0)
-    {
-        screenPosition.y = tileCenter.y;
-    }
-
-    shape.setPosition(screenPosition);
-}
-
-sf::Vector2i Player::getTilePosition() const
-{
-    return tilePosition;
-}
-
-sf::Vector2i Player::getCurrentDirection() const
-{
-    return currentDirection;
-}
-
-sf::Vector2i Player::getLastDirection() const
-{
-    return lastDirection;
-}
+sf::Vector2i Player::getLastDirection() const { return lastDirection; }

@@ -1,8 +1,3 @@
 #pragma once
 
-enum class GhostStatus
-{
-    InHouse,
-    Eaten,
-    Active
-};
+enum class GhostStatus { InHouse, Eaten, Active };

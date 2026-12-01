@@ -1,58 +1,48 @@
 #include "pacman/Game.hpp"
 
-Game::Game()
-    : ghostManager(maze, player),
-      player(maze) {
-      };
+Game::Game() : ghostManager(maze, player), player(maze) {};
 
-void Game::run()
-{
+void Game::run() {
 
-    window.create(sf::VideoMode(672, 864), "Pac-Man");
+  window.create(sf::VideoMode(672, 864), "Pac-Man");
 
-    while (window.isOpen())
-    {
+  while (window.isOpen()) {
 
-        processEvents();
-        render();
-        update();
+    processEvents();
+    render();
+    update();
+  }
+}
+
+void Game::processEvents() {
+
+  sf::Event event;
+
+  while (window.pollEvent(event)) {
+
+    if (event.type == sf::Event::Closed) {
+      window.close();
     }
+
+    player.handleEvents(event);
+  }
 }
 
-void Game::processEvents()
-{
+void Game::render() {
 
-    sf::Event event;
+  window.clear(sf::Color::Black);
 
-    while (window.pollEvent(event))
-    {
+  maze.render(window);
+  player.render(window);
+  ghostManager.render(window);
 
-        if (event.type == sf::Event::Closed)
-        {
-            window.close();
-        }
-
-        player.handleEvents(event);
-    }
+  window.display();
 }
 
-void Game::render()
-{
+void Game::update() {
 
-    window.clear(sf::Color::Black);
+  float deltaTime = clock.restart().asSeconds();
 
-    maze.render(window);
-    player.render(window);
-    ghostManager.render(window);
-
-    window.display();
-}
-
-void Game::update()
-{
-
-    float deltaTime = clock.restart().asSeconds();
-
-    player.update(deltaTime);
-    ghostManager.update(deltaTime);
+  player.update(deltaTime);
+  ghostManager.update(deltaTime);
 }
