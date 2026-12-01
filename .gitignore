@@ -13,6 +13,7 @@ cmake-build-*/
 *.dylib
 *.a
 *.lib
+.clangd
 
 # Debug symbols
 *.pdb
