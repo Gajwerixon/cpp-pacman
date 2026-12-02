@@ -277,7 +277,7 @@ bool Ghost::handleSpecialZones(const Maze &maze) {
 
 bool Ghost::isAtTileCenter(sf::Vector2f tileCenter) const {
 
-  float tolerance = 1.f;
+  float tolerance = 1.5;
 
   float positionX = std::abs(screenPosition.x - tileCenter.x);
   float positionY = std::abs(screenPosition.y - tileCenter.y);
