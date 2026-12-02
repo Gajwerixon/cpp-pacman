@@ -9,7 +9,7 @@ Maze::Maze()
            "#......##....##....##......#", "######.##### ## #####.######",
            "     #.##### ## #####.#     ", "     #.##     b    ##.#     ",
            "     #.## ######## ##.#     ", // 12
-           "######.## #      # ##.######", "      .   #i p c #   .      ",
+           "######.## #      # ##.######", "      .   #i     #   .      ",
            "######.## #      # ##.######",
            "     #.## ######## ##.#     ", // 16
            "     #.##          ##.#     ", "     #.## ######## ##.#     ",
@@ -89,8 +89,8 @@ void Maze::createDot(std::size_t row, std::size_t col) {
   dot.setRadius(4.f);
   dot.setFillColor(sf::Color::White);
   dot.setPosition(
-      sf::Vector2f(((col * tileSize) + tileSize / 2 - dot.getRadius()),
-                   ((row * tileSize) + tileSize / 2 - dot.getRadius() +
+      sf::Vector2f(((col * tileSize) + tileSize / 2.0f - dot.getRadius()),
+                   ((row * tileSize) + tileSize / 2.0f - dot.getRadius() +
                     offsetY * tileSize)));
   dots.push_back(dot);
 }
@@ -101,8 +101,8 @@ void Maze::createEnergizer(std::size_t row, std::size_t col) {
   energizer.setRadius(8.f);
   energizer.setFillColor(sf::Color::White);
   energizer.setPosition(
-      sf::Vector2f(((col * tileSize) + tileSize / 2 - energizer.getRadius()),
-                   ((row * tileSize) + tileSize / 2 - energizer.getRadius() +
+      sf::Vector2f(((col * tileSize) + tileSize / 2.0f - energizer.getRadius()),
+                   ((row * tileSize) + tileSize / 2.0f - energizer.getRadius() +
                     offsetY * tileSize)));
   energizers.push_back(energizer);
 }
@@ -122,9 +122,9 @@ std::map<char, sf::Vector2i> Maze::getGhostStart() const { return ghostStart; }
 sf::Vector2f Maze::getScreenPosition(sf::Vector2i tilePosition) const {
 
   sf::Vector2f screenPostion;
-  screenPostion.x = tilePosition.x * tileSize + tileSize / 2;
+  screenPostion.x = tilePosition.x * tileSize + tileSize / 2.0f;
   screenPostion.y =
-      tilePosition.y * tileSize + offsetY * tileSize + tileSize / 2;
+      tilePosition.y * tileSize + offsetY * tileSize + tileSize / 2.0f;
   return screenPostion;
 };
 
@@ -139,9 +139,9 @@ sf::Vector2i Maze::getTilePosition(sf::Vector2f screenPosition) const {
 sf::Vector2f Maze::getTileCenter(sf::Vector2i tilePosition) const {
 
   sf::Vector2f tileCenter;
-  tileCenter.x = (tilePosition.x * tileSize) + tileSize / 2;
+  tileCenter.x = (tilePosition.x * tileSize) + tileSize / 2.0f;
   tileCenter.y =
-      (tilePosition.y * tileSize) + (offsetY * tileSize) + tileSize / 2;
+      (tilePosition.y * tileSize) + (offsetY * tileSize) + tileSize / 2.0f;
   return tileCenter;
 }
 
