@@ -33,6 +33,7 @@ private:
   char type;
   sf::CircleShape shape;
   GhostStatus status;
+  bool canLeave = false;
 
   sf::Vector2i tilePosition;
   sf::Vector2i lastDecisionTile;
@@ -56,6 +57,7 @@ private:
   void updateActive(float deltaTime, const Maze &maze, GhostMode mode,
                     sf::Vector2i targetTile, bool reverseGhost);
   void updateInHouse(float deltaTime, const Maze &maze);
+  void updateLeavingHouse(float deltaTime, const Maze &maze);
   void updateEaten(float deltaTime, const Maze &maze, sf::Vector2i targetTile);
 
   void updateTargetDirection(const std::vector<sf::Vector2i> &allowDirections,

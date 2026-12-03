@@ -1,7 +1,10 @@
 #include "pacman/Ghost.hpp"
 #include "pacman/GhostStatus.hpp"
 
+#include <SFML/System/Vector2.hpp>
 #include <cmath>
+#include <iostream>
+
 
 // ========================================
 // Constructor and Initialization
@@ -49,7 +52,7 @@ void Ghost::update(float deltaTime, const Maze &maze, GhostMode mode,
     updateEaten(deltaTime, maze, targetTile);
     break;
   case GhostStatus::LeavingHouse:
-    // logic
+    updateLeavingHouse(deltaTime, maze);
     break;
   }
 }
@@ -101,6 +104,9 @@ void Ghost::updateActive(float deltaTime, const Maze &maze, GhostMode mode,
 
 void Ghost::updateInHouse(float deltaTime, const Maze &maze) {
 
+  int houseTop = maze.getHouseTop();
+  int houseBottom = maze.getHouseBottom();
+
   move(deltaTime, maze);
 
   if (!isAtTileCenter(maze.getTileCenter(tilePosition)) ||
@@ -110,10 +116,72 @@ void Ghost::updateInHouse(float deltaTime, const Maze &maze) {
 
   lastDecisionTile = tilePosition;
 
-  if (tilePosition.y == maze.getHouseTop() ||
-      tilePosition.y == maze.getHouseBottom()) {
+  if (tilePosition.y == houseTop || tilePosition.y == houseBottom) {
+    screenPosition = maze.getTileCenter(tilePosition);
+    shape.setPosition(screenPosition);
+
     lastDirection = currentDirection;
     currentDirection *= -1;
+  }
+}
+
+void Ghost::updateLeavingHouse(float deltaTime, const Maze &maze) {
+
+  int leavingHigth = maze.getHouseBottom();
+  int leavingWidth = maze.getHouseCenter();
+  int leaves = maze.getHouseTop() - 1;
+
+  // Standard movement
+  move(deltaTime, maze);
+
+  if (!isAtTileCenter(maze.getTileCenter(tilePosition)) ||
+      tilePosition == lastDecisionTile) {
+    return;
+  }
+
+  lastDecisionTile = tilePosition;
+
+  // If ghost is not at proper high
+  if (tilePosition.y != leavingHigth && canLeave == false) {
+    if (tilePosition.y == maze.getHouseTop() ||
+        tilePosition.y == maze.getHouseBottom()) {
+      screenPosition = maze.getTileCenter(tilePosition);
+      shape.setPosition(screenPosition);
+
+      lastDirection = currentDirection;
+      currentDirection *= -1;
+    }
+  }
+
+  // If ghost is not a proper width
+  if (tilePosition.x != leavingWidth && tilePosition.y == leavingHigth &&
+      canLeave == false) {
+    if (tilePosition.x > leavingWidth) {
+      currentDirection = sf::Vector2i(-1, 0);
+      screenPosition = maze.getTileCenter(tilePosition);
+      shape.setPosition(screenPosition);
+    } else {
+      currentDirection = sf::Vector2i(1, 0);
+      screenPosition = maze.getTileCenter(tilePosition);
+      shape.setPosition(screenPosition);
+    }
+  }
+
+  // On proper position
+  if (tilePosition.x == leavingWidth && tilePosition.y == leavingHigth) {
+    canLeave = true;
+  }
+
+  // Move ghost to the over the houseTop
+  if (canLeave) {
+    currentDirection = sf::Vector2i(0, -1);
+    screenPosition = maze.getTileCenter(tilePosition);
+    shape.setPosition(screenPosition);
+  }
+
+  // Turn the Ghost status to active
+  if (canLeave && tilePosition.y == leaves) {
+    status = GhostStatus::Active;
   }
 }
 
@@ -127,6 +195,9 @@ void Ghost::move(float deltaTime, const Maze &maze) {
   screenPosition.y += currentDirection.y * speed * deltaTime;
 
   shape.setPosition(screenPosition);
+
+  std::cout << "Ghost: " << type << " | Direction: " << currentDirection.x
+            << ", " << currentDirection.y << '\n';
 
   tilePosition = maze.getTilePosition(screenPosition);
 }
@@ -277,7 +348,7 @@ bool Ghost::handleSpecialZones(const Maze &maze) {
 
 bool Ghost::isAtTileCenter(sf::Vector2f tileCenter) const {
 
-  float tolerance = 1.5;
+  float tolerance = 2.5;
 
   float positionX = std::abs(screenPosition.x - tileCenter.x);
   float positionY = std::abs(screenPosition.y - tileCenter.y);
