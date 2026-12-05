@@ -149,9 +149,6 @@ void Ghost::updateLeavingHouse(float deltaTime, const Maze &maze) {
   if (tilePosition.y != leavingHigth && canLeave == false) {
     if (tilePosition.y == maze.getHouseTop() ||
         tilePosition.y == maze.getHouseBottom()) {
-      screenPosition = maze.getTileCenter(tilePosition);
-      shape.setPosition(screenPosition);
-
       lastDirection = currentDirection;
       currentDirection *= -1;
     }
@@ -161,14 +158,14 @@ void Ghost::updateLeavingHouse(float deltaTime, const Maze &maze) {
   if (tilePosition.x != leavingWidth && tilePosition.y == leavingHigth &&
       canLeave == false) {
     if (tilePosition.x > leavingWidth) {
+      lastDirection = currentDirection;
       currentDirection = sf::Vector2i(-1, 0);
-      screenPosition = maze.getTileCenter(tilePosition);
-      shape.setPosition(screenPosition);
     } else {
+      lastDirection = currentDirection;
       currentDirection = sf::Vector2i(1, 0);
-      screenPosition = maze.getTileCenter(tilePosition);
-      shape.setPosition(screenPosition);
     }
+    alignToTileCenter(maze.getTileCenter(tilePosition));
+    return;
   }
 
   // On proper position
@@ -179,13 +176,12 @@ void Ghost::updateLeavingHouse(float deltaTime, const Maze &maze) {
   // Move ghost to the over the houseTop
   if (canLeave) {
     currentDirection = sf::Vector2i(0, -1);
-    screenPosition = maze.getTileCenter(tilePosition);
-    shape.setPosition(screenPosition);
   }
 
   // Turn the Ghost status to active
   if (canLeave && tilePosition.y == leaves) {
     status = GhostStatus::Active;
+    alignToTileCenter(maze.getTileCenter(tilePosition));
   }
 }
 
