@@ -41,6 +41,7 @@ private:
   std::vector<sf::RectangleShape> walls;
   std::vector<sf::CircleShape> dots;
   std::vector<sf::CircleShape> energizers;
+  std::vector<sf::RectangleShape> houseEntries;
 
   sf::Vector2i pacmanStart;
   std::map<char, sf::Vector2i> ghostStart;
@@ -49,6 +50,7 @@ private:
   void createWall(std::size_t row, std::size_t col);
   void createDot(std::size_t row, std::size_t col);
   void createEnergizer(std::size_t row, std::size_t col);
+  void createHouseEntry(std::size_t row, std::size_t col);
   void setPacmanStart(std::size_t row, std::size_t col);
   void setGhostStart(char ghostType, std::size_t row, std::size_t col);
 

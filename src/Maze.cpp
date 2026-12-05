@@ -1,3 +1,5 @@
+#include <SFML/Graphics/Color.hpp>
+#include <SFML/Graphics/RectangleShape.hpp>
 #include <pacman/Maze.hpp>
 
 Maze::Maze()
@@ -8,7 +10,7 @@ Maze::Maze()
            "#.####.##.########.##.####.#", "#.####.##.########.##.####.#",
            "#......##....##....##......#", "######.##### ## #####.######",
            "     #.##### ## #####.#     ", "     #.##     b    ##.#     ",
-           "     #.## ###  ### ##.#     ", // 12
+           "     #.## ###==### ##.#     ", // 12
            "######.## #      # ##.######", "      .   #      #   .      ",
            "######.## #i     # ##.######",
            "     #.## ######## ##.#     ", // 16
@@ -39,6 +41,10 @@ void Maze::render(sf::RenderWindow &window) {
   for (const sf::CircleShape &energizer : energizers) {
     window.draw(energizer);
   }
+
+  for (const sf::RectangleShape &houseEntry : houseEntries) {
+    window.draw(houseEntry);
+  }
 };
 
 void Maze::createMaze() {
@@ -56,6 +62,9 @@ void Maze::createMaze() {
         break;
       case '0':
         createEnergizer(row, col);
+        break;
+      case '=':
+        createHouseEntry(row, col);
         break;
       case 'P':
         setPacmanStart(row, col);
@@ -105,6 +114,16 @@ void Maze::createEnergizer(std::size_t row, std::size_t col) {
                    ((row * tileSize) + tileSize / 2.0f - energizer.getRadius() +
                     offsetY * tileSize)));
   energizers.push_back(energizer);
+}
+
+void Maze::createHouseEntry(std::size_t row, std::size_t col) {
+  sf::RectangleShape houseEntry;
+  houseEntry.setFillColor(sf::Color::Yellow);
+  houseEntry.setSize(sf::Vector2f(tileSize, tileSize / 2.0));
+  houseEntry.setPosition(
+      (col * tileSize),
+      ((row * tileSize) + (offsetY * tileSize) + (tileSize / 4.0)));
+  houseEntries.push_back(houseEntry);
 }
 
 void Maze::setPacmanStart(std::size_t row, std::size_t col) {
