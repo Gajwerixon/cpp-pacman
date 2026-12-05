@@ -3,8 +3,6 @@
 
 #include <SFML/System/Vector2.hpp>
 #include <cmath>
-#include <iostream>
-
 
 // ========================================
 // Constructor and Initialization
@@ -85,6 +83,12 @@ void Ghost::updateActive(float deltaTime, const Maze &maze, GhostMode mode,
   }
 
   lastDecisionTile = tilePosition;
+
+  // If ghost change the direction by 90 => align the ghost to the tile center
+  if (!(lastDirection.x && currentDirection.x ||
+        lastDirection.y && currentDirection.y)) {
+    alignToTileCenter(maze.getTileCenter(tilePosition));
+  }
 
   // Update the ghost's direction based on its current mode and target tile
   switch (mode) {
@@ -195,9 +199,6 @@ void Ghost::move(float deltaTime, const Maze &maze) {
   screenPosition.y += currentDirection.y * speed * deltaTime;
 
   shape.setPosition(screenPosition);
-
-  std::cout << "Ghost: " << type << " | Direction: " << currentDirection.x
-            << ", " << currentDirection.y << '\n';
 
   tilePosition = maze.getTilePosition(screenPosition);
 }
@@ -348,7 +349,7 @@ bool Ghost::handleSpecialZones(const Maze &maze) {
 
 bool Ghost::isAtTileCenter(sf::Vector2f tileCenter) const {
 
-  float tolerance = 2.5;
+  float tolerance = 0.5;
 
   float positionX = std::abs(screenPosition.x - tileCenter.x);
   float positionY = std::abs(screenPosition.y - tileCenter.y);
