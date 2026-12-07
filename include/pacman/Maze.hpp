@@ -31,6 +31,7 @@ public:
   int getHouseTop() const;
   int getHouseBottom() const;
   int getHouseCenter() const;
+  sf::Vector2i getHouseEntry() const;
 
 private:
   int tileSize = 24;
@@ -69,4 +70,5 @@ private:
   int houseTop = 13;
   int houseBottom = 15;
   int houseCenter = 13;
+  sf::Vector2i houseEntry = sf::Vector2i(13, 11);
 };

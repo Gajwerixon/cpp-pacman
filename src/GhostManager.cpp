@@ -1,4 +1,5 @@
 #include "pacman/GhostManager.hpp"
+#include <SFML/System/Vector2.hpp>
 #include <stdexcept>
 
 GhostManager::GhostManager(const Maze &maze, const Player &player)
@@ -57,10 +58,18 @@ void GhostManager::update(float deltaTime) {
     }
 
     case GhostStatus::Eaten: {
-      // Eaten logic
+      sf::Vector2i targetTile = maze.getHouseEntry();
+      ghost.update(deltaTime, maze, currentMode, targetTile, reverseGhost);
       break;
     }
     case GhostStatus::LeavingHouse: {
+      sf::Vector2i targetTile = currentMode == GhostMode::Chase
+                                    ? getChaseTarget(ghost)
+                                    : sf::Vector2i(0, 0);
+      ghost.update(deltaTime, maze, currentMode, targetTile, reverseGhost);
+      break;
+    }
+    case GhostStatus::EntryHouse: {
       sf::Vector2i targetTile = currentMode == GhostMode::Chase
                                     ? getChaseTarget(ghost)
                                     : sf::Vector2i(0, 0);

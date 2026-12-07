@@ -3,6 +3,7 @@
 
 #include <SFML/System/Vector2.hpp>
 #include <cmath>
+#include <iostream>
 
 // ========================================
 // Constructor and Initialization
@@ -11,7 +12,7 @@
 Ghost::Ghost(char type, sf::Color color, GhostStatus status,
              sf::Vector2i currentDirection, sf::Vector2i scatterTarget)
     : type(type), shape(12.f), currentDirection(currentDirection),
-      tilePosition(0, 0), screenPosition(0.f, 0.f), speed(80.f),
+      tilePosition(0, 0), screenPosition(0.f, 0.f), speed(40.f),
       lastDecisionTile(0, 0), lastDirection(0, 0), status(status),
       scatterTarget(scatterTarget) {
   shape.setFillColor(color);
@@ -51,6 +52,9 @@ void Ghost::update(float deltaTime, const Maze &maze, GhostMode mode,
     break;
   case GhostStatus::LeavingHouse:
     updateLeavingHouse(deltaTime, maze);
+    break;
+  case GhostStatus::EntryHouse:
+    updateEntryHouse(deltaTime, maze);
     break;
   }
 }
@@ -131,6 +135,24 @@ void Ghost::updateInHouse(float deltaTime, const Maze &maze) {
 
 void Ghost::updateLeavingHouse(float deltaTime, const Maze &maze) {
 
+  std::cout << currentDirection.x << currentDirection.y << '\n';
+  std::cout << lastDirection.x << lastDirection.y << '\n';
+  std::cout << tilePosition.x << tilePosition.y << '\n';
+  std::cout << "====\n";
+  std::cout << canLeave;
+
+  switch (status) {
+  case GhostStatus::Active:
+    std::cout << "Active\n";
+    break;
+  case GhostStatus::LeavingHouse:
+    std::cout << "Leaving\n";
+    break;
+  default:
+    std::cout << "Other\n";
+    break;
+  }
+
   int leavingHigth = maze.getHouseBottom();
   int leavingWidth = maze.getHouseCenter();
   int leaves = maze.getHouseTop() - 1;
@@ -187,7 +209,45 @@ void Ghost::updateLeavingHouse(float deltaTime, const Maze &maze) {
 
 void Ghost::updateEaten(float deltaTime, const Maze &maze,
                         sf::Vector2i targetTile) {
-  // logic
+  move(deltaTime, maze);
+
+  if (!isAtTileCenter(maze.getTileCenter(tilePosition)) ||
+      tilePosition == lastDecisionTile) {
+    return;
+  }
+
+  lastDecisionTile = tilePosition;
+
+  if (!(lastDirection.x && currentDirection.x ||
+        lastDirection.y && currentDirection.y)) {
+    alignToTileCenter(maze.getTileCenter(tilePosition));
+  }
+
+  if (status == GhostStatus::Eaten) {
+    updateTargetDirection(maze.getAvailableDirections(tilePosition),
+                          targetTile);
+  }
+
+  if (tilePosition == maze.getHouseEntry() && status == GhostStatus::Eaten) {
+    currentDirection = sf::Vector2i(0, 1);
+    status = GhostStatus::EntryHouse;
+  }
+}
+
+void Ghost::updateEntryHouse(float deltaTime, const Maze &maze) {
+
+  move(deltaTime, maze);
+
+  if (!isAtTileCenter(maze.getTileCenter(tilePosition)) ||
+      tilePosition == lastDecisionTile) {
+    return;
+  }
+
+  lastDecisionTile = tilePosition;
+
+  if (tilePosition.y == maze.getHouseBottom() - 1) {
+    status = GhostStatus::LeavingHouse;
+  }
 }
 
 void Ghost::move(float deltaTime, const Maze &maze) {
@@ -228,6 +288,24 @@ bool Ghost::handleReversal(const Maze &maze, bool reverseGhost) {
 
 void Ghost::updateTargetDirection(
     const std::vector<sf::Vector2i> &allowDirections, sf::Vector2i targetTile) {
+
+  std::cout << currentDirection.x << currentDirection.y << '\n';
+  std::cout << lastDirection.x << lastDirection.y << '\n';
+  std::cout << tilePosition.x << tilePosition.y << '\n';
+  std::cout << "====\n";
+  std::cout << canLeave;
+
+  switch (status) {
+  case GhostStatus::Active:
+    std::cout << "Active\n";
+    break;
+  case GhostStatus::LeavingHouse:
+    std::cout << "Leaving\n";
+    break;
+  default:
+    std::cout << "Other\n";
+    break;
+  }
 
   // The Ghost cannot turn back => removing backward direction
   std::vector<sf::Vector2i> validDirections;
@@ -278,6 +356,7 @@ void Ghost::updateTargetDirection(
   for (auto priorityDirection : directionOrder) {
     for (auto bestDirection : bestDirections) {
       if (priorityDirection == bestDirection) {
+        lastDirection = currentDirection;
         currentDirection = priorityDirection;
         return;
       }
@@ -300,6 +379,7 @@ void Ghost::updateFrightenedDirection(
   std::uniform_int_distribution<int> distribution(
       0, static_cast<int>(validDirections.size()) - 1);
 
+  lastDirection = currentDirection;
   currentDirection = validDirections[distribution(randomGenerator)];
 }
 

@@ -44,6 +44,7 @@ private:
   float speed;
 
   sf::Vector2i scatterTarget;
+  bool targetCompleted = false;
 
   // Movement
   void move(float deltaTime, const Maze &maze);
@@ -59,6 +60,7 @@ private:
   void updateInHouse(float deltaTime, const Maze &maze);
   void updateLeavingHouse(float deltaTime, const Maze &maze);
   void updateEaten(float deltaTime, const Maze &maze, sf::Vector2i targetTile);
+  void updateEntryHouse(float deltaTime, const Maze &maze);
 
   void updateTargetDirection(const std::vector<sf::Vector2i> &allowDirections,
                              sf::Vector2i targetTile);

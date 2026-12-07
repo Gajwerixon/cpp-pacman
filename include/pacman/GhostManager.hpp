@@ -32,11 +32,10 @@ private:
   sf::Time modeDuration = sf::seconds(10.f);
 
   std::unordered_map<char, GhostsConfig> ghostConfigs = {
-      {'b', {sf::Color(255, 0, 0), GhostStatus::Active, {-1, 0}, {25, -4}}},
+      {'b', {sf::Color(255, 0, 0), GhostStatus::Eaten, {1, 0}, {25, -4}}},
       {'p',
        {sf::Color(255, 0, 255), GhostStatus::LeavingHouse, {0, -1}, {2, -4}}},
-      {'i',
-       {sf::Color(0, 255, 255), GhostStatus::LeavingHouse, {0, -1}, {27, 31}}},
+      {'i', {sf::Color(0, 255, 255), GhostStatus::Eaten, {0, -1}, {27, 31}}},
       {'c',
        {sf::Color(255, 165, 0), GhostStatus::LeavingHouse, {0, -1}, {0, 31}}}};
 
